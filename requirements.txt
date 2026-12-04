@@ -5,3 +5,5 @@ pyarrow==26.0.0
 ipumspy==0.9.0
 python-dotenv==1.2.3
 jupyter
+scikit-learn==1.9.0
+xgboost==3.2.0

@@ -1,6 +1,8 @@
 import re
 import xml.etree.ElementTree as ET
 
+import numpy as np
+
 # shared stuff for niu_features.ipynb and feature_matrix.ipynb
 
 technical_cols = ['YEAR', 'SERIAL', 'QUARTER', 'STRATA', 'PSU', 'NHISHID', 'INTERVWQTR',
@@ -14,6 +16,21 @@ leaky_cols = ['FSRAWSCORE', 'FSSTAT', 'FSATELESS', 'FSBALANC', 'FSHUNGRY', 'FSNO
 
 # these have niu-looking codes (0 / 96) that arent in the codebook
 undocumented_cols = ['OCC', 'INJSIGMISWRK', 'INJSIGMISSCH', 'INJREPSGMSWK']
+
+# codebook says continuous but they are really categories
+treat_as_discrete = ['FAMSIZECAT']  # 1 / 20 / 30
+
+# codes in continuous features that arent real numbers and arent labelled unknown in the codebook
+# (unknown codes get set to NaN separately)
+week = {93: np.nan, 94: 0.5, 95: 0, 96: 0}  # 93 extreme value, 94 less than once a week, 95 never, 96 unable to do it
+units = {995: np.nan, 996: 0}               # 995 extreme value, 996 unable to do it
+continuous_recode = {
+    'WEIGHT': {996: np.nan},  # exceptionally low/high weight or sex missing
+    'HEIGHT': {96: np.nan},   # exceptionally short/tall
+    'MOD10FWK': week, 'VIG10FWK': week, 'STRONGFWK': week,
+    'MOD10FNO': units, 'VIG10FNO': units, 'STRONGFNO': units,
+    'INJSIGNUM': {97: np.nan, 98: np.nan, 99: np.nan},  # unknown, not written in the codebook
+}
 
 ns = {'ddi': 'ddi:codebook:2_5'}
 unknown_words = r'unknown|refused|not ascertained|don.t know|not calculable'
@@ -56,3 +73,13 @@ def get_codes(xml_path):
 
     return niu_codes, unknown_codes
 
+
+
+def get_var_types(xml_path):
+    # {variable: 'contin' or 'discrete'} from the codebook
+    root = ET.parse(xml_path).getroot()
+    return {v.get('name'): v.get('intrvl') for v in root.iter('{ddi:codebook:2_5}var')}
+
+
+def get_continuous(columns, var_types):
+    return [f for f in columns if var_types.get(f) == 'contin' and f not in treat_as_discrete]

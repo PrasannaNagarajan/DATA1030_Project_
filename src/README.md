@@ -8,14 +8,27 @@ You need to add this to your top of the file: **from api import FOF_dataframe**
 
 `target.py` -> `make_binary_target(df)` makes FOOD_CONCERN (0 = FSSTATDET 1, 1 = FSSTATDET 2/3/4, drops the 9s)
 
-`feature_matrix.ipynb` builds X (adults only, 201 features with no NIU, unknown codes kept) + y and saves `data/feature_matrix.parquet`. unknown codes in the 13 continuous features are NaN so impute them in preprocessing. `niu_features.ipynb` has how we picked them
+run these in order, each one reads the file before it:
 
-load it with:
+1. `src/feature_matrix.ipynb` -> `data/feature_matrix_unprocessed.parquet`: adults only, 201 features with no NIU, unknown codes kept, FOOD_CONCERN. unknown codes in continuous features are NaN. `niu_features.ipynb` has how we picked the features
+2. `results/feature-selection.ipynb` -> `data/feature_matrix_selected.parquet`: drops redundant / recoded / health insurance / other columns (165 features + FOOD_CONCERN)
+3. `src/preprocessing.ipynb` -> `data/feature_matrix.parquet`: processed features + FOOD_CONCERN + `split` column
+
+# Preprocessing
+
+`preprocessing.py` -> `make_preprocessor(X_train, unknown_codes)`. feature types come from `nhis_feature_types.py` (anything not listed there is treated as categorical):
+
+* continuous: special codes recoded (`continuous_recode` in `features.py`, e.g. 95 = never -> 0), unknowns NaN, xgboost imputer + missing indicator, then StandardScaler
+* ordinal: unknown codes -> -1 so they come first, out of order codes fixed with `ordinal_recode`, OrdinalEncoder, then StandardScaler
+* categorical: one hot, unknown codes are their own category
+
+load the processed matrix with:
 
 ```python
-data = pd.read_parquet('../data/feature_matrix.parquet')
-X = data.drop(columns = ['FOOD_CONCERN'])
-y = data['FOOD_CONCERN']
+df = pd.read_parquet('../data/feature_matrix.parquet')
+train = df[df['split'] == 'train']
+X_train = train.drop(columns = ['FOOD_CONCERN', 'split'])
+y_train = train['FOOD_CONCERN']
 ```
 
 from `results/` add `sys.path.append('../src')` before importing from src
