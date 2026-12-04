@@ -17,7 +17,7 @@ from nhis_feature_types import feature_type, ordinal_recode
 
 
 def clean_continuous(X, unknown_codes):
-    X = X.copy()
+    X = X.astype(float)  # Int64 cant hold 0.5 or NaN, also makes a copy
     for col in X.columns:
         for code, value in continuous_recode.get(col, {}).items():
             X.loc[X[col] == code, col] = value
@@ -26,7 +26,7 @@ def clean_continuous(X, unknown_codes):
 
 
 def clean_ordinal(X, unknown_codes):
-    X = X.copy()
+    X = X.astype(float)
     for col in X.columns:
         unknown = X[col].isin(unknown_codes.get(col, []))
         # some ordinals arent coded in order (see nhis_feature_types.py)
