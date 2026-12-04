@@ -10,7 +10,8 @@ from features import continuous_recode
 from nhis_feature_types import feature_type, ordinal_recode
 
 # groups come from nhis_feature_types.py, anything not in there is treated as categorical
-#   continuous -> special codes recoded, unknowns NaN, xgboost imputer + indicator, scaler
+#   continuous -> special codes recoded, unknowns NaN (left as NaN), scaler
+#                 impute = True adds an xgboost imputer + missing indicator for models that cant handle NaN
 #   ordinal -> unknowns first (-1), ordinal encoder, scaler
 #   categorical -> one hot (unknown codes are their own category)
 
@@ -36,7 +37,7 @@ def clean_ordinal(X, unknown_codes):
     return X
 
 
-def make_preprocessor(X_train, unknown_codes):
+def make_preprocessor(X_train, unknown_codes, impute = False):
     cont_feats = [f for f in X_train.columns if feature_type.get(f) == 'continuous']
     ord_feats = [f for f in X_train.columns if feature_type.get(f) == 'ordinal']
     cat_feats = [f for f in X_train.columns if f not in cont_feats and f not in ord_feats]
@@ -45,12 +46,13 @@ def make_preprocessor(X_train, unknown_codes):
     if not_listed:
         print('not in nhis_feature_types, treating as categorical:', not_listed)
 
-    continuous = Pipeline([
-        ('clean', FunctionTransformer(clean_continuous, kw_args = {'unknown_codes': unknown_codes}, feature_names_out = 'one-to-one')),
-        ('impute', IterativeImputer(estimator = XGBRegressor(n_estimators = 100, max_depth = 3, random_state = 42),
-                                    max_iter = 10, random_state = 42, add_indicator = True)),
-        ('scale', StandardScaler())
-    ])
+    cont_steps = [('clean', FunctionTransformer(clean_continuous, kw_args = {'unknown_codes': unknown_codes}, feature_names_out = 'one-to-one'))]
+    if impute:
+        cont_steps.append(('impute', IterativeImputer(estimator = XGBRegressor(n_estimators = 100, max_depth = 3, random_state = 42),
+                                                      max_iter = 10, random_state = 42, add_indicator = True)))
+    # StandardScaler ignores NaN when fitting and keeps them as NaN
+    cont_steps.append(('scale', StandardScaler()))
+    continuous = Pipeline(cont_steps)
 
     ordinal = Pipeline([
         ('clean', FunctionTransformer(clean_ordinal, kw_args = {'unknown_codes': unknown_codes}, feature_names_out = 'one-to-one')),

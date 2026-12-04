@@ -8,7 +8,7 @@ continuous = [
     'MOD10FNO', 'VIG10FNO', 'STRONGFNO',      # number of units (pair with the *FTP period)
     'MOD10FWK', 'VIG10FWK', 'STRONGFWK',      # times per week; 93-99 are special codes
     'HRSLEEP',                                # hours 1-24; 97-99 are missing codes
-    'INJSIGNUM', 'CANCERNO',                  # counts
+    'INJSIGNUM'                  # counts
 ]
 
 ordinal = [
@@ -30,7 +30,7 @@ ordinal = [
     'HRPROBAMT', 'VDIFAMOUNT',
     # mental health and wellbeing
     'AEFFORT', 'AHOPELESS', 'ANERVOUS', 'ARESTLESS', 'ASAD', 'AWORTHLESS',
-    'WORFREQ', 'DEPFREQ', 'EMOSUPPORT', 'SATISFIED',
+    'WORFREQ', 'DEPFREQ', 'EMOSUPPORT', 'SATISFIED', 'CANCERNO'
 ]
 
 categorical = [

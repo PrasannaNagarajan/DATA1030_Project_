@@ -18,7 +18,7 @@ run these in order, each one reads the file before it:
 
 `preprocessing.py` -> `make_preprocessor(X_train, unknown_codes)`. feature types come from `nhis_feature_types.py` (anything not listed there is treated as categorical):
 
-* continuous: special codes recoded (`continuous_recode` in `features.py`, e.g. 95 = never -> 0), unknowns NaN, xgboost imputer + missing indicator, then StandardScaler
+* continuous: special codes recoded (`continuous_recode` in `features.py`, e.g. 95 = never -> 0), unknowns NaN, then StandardScaler. missing values stay NaN in `feature_matrix.parquet` (fine for xgboost). `make_preprocessor(..., impute = True)` adds an xgboost imputer + missing indicator for models that cant handle NaN
 * ordinal: unknown codes -> -1 so they come first, out of order codes fixed with `ordinal_recode`, OrdinalEncoder, then StandardScaler
 * categorical: one hot, unknown codes are their own category
 
