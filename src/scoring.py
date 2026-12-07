@@ -1,7 +1,7 @@
 import numpy as np
 from sklearn.metrics import precision_recall_curve
 
-# F2 score: recall counts 2 times more than precision
+# F2 score: recall counts twice as much as precision
 # F2 needs a cutoff, so we try every cutoff and keep the best one
 
 
@@ -17,5 +17,5 @@ def best_fbeta(y_true, scores, beta = 2):
 
 
 def f2_loss(y_true, y_pred):
-    # xgboost early stopping wants a number to make smaller, so use 1 - F2
+    # early stopping needs a number that gets smaller when the model is better, so use 1 - F2
     return 1 - best_fbeta(y_true, y_pred, beta = 2)[0]
