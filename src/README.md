@@ -11,7 +11,7 @@ You need to add this to your top of the file: **from api import FOF_dataframe**
 run these in order, each one reads the file before it:
 
 1. `src/feature_matrix.ipynb` -> `data/feature_matrix_unprocessed.parquet`: adults only, 201 features with no NIU, unknown codes kept, FOOD_CONCERN. unknown codes in continuous features are NaN. `niu_features.ipynb` has how we picked the features
-2. `results/feature-selection.ipynb` -> `data/feature_matrix_selected.parquet`: drops redundant / recoded / health insurance / other columns (165 features + FOOD_CONCERN)
+2. `src/feature_selection.ipynb` -> `data/feature_matrix_selected.parquet`: drops redundant / recoded / health insurance / other columns (165 features + FOOD_CONCERN)
 3. `src/preprocessing.ipynb` -> `data/feature_matrix.parquet`: processed features + FOOD_CONCERN + `split` column
 
 # Preprocessing
@@ -31,4 +31,4 @@ X_train = train.drop(columns = ['FOOD_CONCERN', 'split'])
 y_train = train['FOOD_CONCERN']
 ```
 
-from `results/` add `sys.path.append('../src')` before importing from src
+model notebooks are in `src/models/` (they add `..` to `sys.path` to import the helpers here). run every notebook from its own folder. all figures save to `figures/`, models / predictions / scores save to `results/`
